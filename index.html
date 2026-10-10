@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#f6f5ef" />
+		<meta name="description" content="Đồng hồ đếm ngược với nhắc giờ bằng giọng nói tiếng Việt." />
+		<title>Nhịp Giờ — Đồng hồ đếm ngược</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+		<link rel="stylesheet" href="styles.css" />
+		<script src="app.js" defer></script>
+	</head>
+	<body>
+		<div class="page-shell">
+			<header class="topbar">
+				<a class="brand" href="./" aria-label="Nhịp Giờ - trang chủ">
+					<span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+					<span>nhịp giờ<span class="brand-period">.</span></span>
+				</a>
+				<div class="topbar-meta">
+					<span class="live-dot" aria-hidden="true"></span>
+					<span id="statusText" aria-live="polite">Sẵn sàng</span>
+				</div>
+			</header>
+
+			<main>
+				<section class="intro" aria-labelledby="pageTitle">
+					<div>
+					<p class="eyebrow">TẬP TRUNG THEO NHỊP CỦA BẠN</p>
+					<h1 id="pageTitle">Mỗi phút đều có <span>ý nghĩa.</span></h1>
+				</div>
+				<p class="intro-note">Đặt thời gian. Những lời nhắc nhẹ nhàng sẽ giữ bạn đi đúng nhịp.</p>
+				</section>
+
+				<div class="workspace">
+					<section class="timer-panel" aria-label="Đồng hồ đếm ngược">
+						<div class="timer-toolbar">
+							<div class="presets" role="group" aria-label="Thời lượng nhanh">
+								<button class="preset-button" type="button" data-minutes="5">05 phút</button>
+								<button class="preset-button" type="button" data-minutes="15">15 phút</button>
+								<button class="preset-button is-selected" type="button" data-minutes="25">25 phút</button>
+							</div>
+							<div class="duration-control" aria-label="Tùy chỉnh thời lượng">
+								<label><input id="minutesInput" type="number" min="0" max="1440" value="25" inputmode="numeric" aria-label="Số phút" /><span>phút</span></label>
+								<span class="duration-colon">:</span>
+								<label><input id="secondsInput" type="number" min="0" max="59" value="00" inputmode="numeric" aria-label="Số giây" /><span>giây</span></label>
+							</div>
+						</div>
+
+						<div id="timerDisplay" class="timer-display mode-ring">
+							<svg class="timer-ring" viewBox="0 0 320 320" aria-hidden="true">
+								<circle class="ring-track" cx="160" cy="160" r="146" />
+								<circle id="ringProgress" class="ring-progress" cx="160" cy="160" r="146" />
+							</svg>
+							<div class="timer-readout">
+								<span class="readout-caption">CÒN LẠI</span>
+								<time id="timeText" class="time-text" datetime="PT25M">25:00</time>
+								<span id="displayLabel" class="display-label">Một khoảng tập trung</span>
+							</div>
+							<div class="linear-track" aria-hidden="true"><span id="linearProgress"></span></div>
+						</div>
+
+						<div class="timer-actions">
+							<button id="startButton" class="start-button" type="button"><span class="play-icon" aria-hidden="true">▶</span><span id="startButtonText">Bắt đầu</span></button>
+							<button id="resetButton" class="reset-button" type="button" aria-label="Đặt lại đồng hồ" title="Đặt lại"><span aria-hidden="true">↺</span></button>
+						</div>
+
+						<div class="display-picker">
+							<span class="picker-label">KIỂU HIỂN THỊ</span>
+							<div class="segmented" role="group" aria-label="Kiểu hiển thị đồng hồ">
+								<button class="display-option is-active" type="button" data-mode="ring" aria-pressed="true"><span class="mode-icon icon-ring" aria-hidden="true"></span>Vòng</button>
+								<button class="display-option" type="button" data-mode="digital" aria-pressed="false"><span class="mode-icon icon-digital" aria-hidden="true"></span>Số lớn</button>
+								<button class="display-option" type="button" data-mode="minimal" aria-pressed="false"><span class="mode-icon icon-minimal" aria-hidden="true"></span>Tối giản</button>
+							</div>
+						</div>
+					</section>
+
+					<aside class="side-column">
+						<section class="milestone-panel" aria-labelledby="milestoneTitle">
+							<div class="section-heading">
+								<div><p class="eyebrow">NHẮC ĐÚNG LÚC</p><h2 id="milestoneTitle">Mốc thời gian</h2></div>
+								<span id="milestoneCount" class="count-badge">3 mốc</span>
+							</div>
+							<p class="section-copy">Thông báo khi đồng hồ còn đến mốc đã chọn.</p>
+							<ul id="milestoneList" class="milestone-list" aria-live="polite"></ul>
+
+							<form id="milestoneForm" class="add-milestone-form">
+								<div class="milestone-time-fields">
+									<label><span class="sr-only">Phút còn lại</span><input id="milestoneMinutes" type="number" min="0" max="1440" placeholder="00" inputmode="numeric" /></label>
+									<span>:</span>
+									<label><span class="sr-only">Giây còn lại</span><input id="milestoneSeconds" type="number" min="0" max="59" placeholder="30" inputmode="numeric" /></label>
+								</div>
+								<input id="milestoneMessage" class="message-input" type="text" maxlength="80" placeholder="Lời nhắc (không bắt buộc)" aria-label="Nội dung lời nhắc tùy chỉnh" />
+								<button class="add-button" type="submit" aria-label="Thêm mốc nhắc" title="Thêm mốc"><span aria-hidden="true">＋</span></button>
+							</form>
+						</section>
+
+						<section class="voice-panel" aria-labelledby="voiceTitle">
+							<div class="voice-heading">
+								<div class="voice-symbol" aria-hidden="true">♫</div>
+								<div><h2 id="voiceTitle">Lời nhắc bằng giọng nói</h2><p id="voiceDescription">Tiếng Việt · ưu tiên giọng nữ miền Nam</p></div>
+								<label class="switch"><input id="voiceToggle" type="checkbox" checked aria-label="Bật lời nhắc bằng giọng nói" /><span class="switch-track"></span></label>
+							</div>
+							<div class="voice-select-row">
+								<label for="voiceSelect">GIỌNG ĐỌC</label>
+								<select id="voiceSelect" aria-label="Chọn giọng đọc"><option value="auto">Đang tìm giọng Việt…</option></select>
+							</div>
+							<button id="testVoiceButton" class="test-voice-button" type="button"><span aria-hidden="true">▷</span> Nghe thử giọng</button>
+						</section>
+
+						<p class="privacy-note"><span aria-hidden="true">◌</span> Giọng đọc được xử lý trên thiết bị của bạn.</p>
+					</aside>
+				</div>
+			</main>
+			<footer class="footer"><span>NHỊP GIỜ <span class="brand-period">●</span></span><span>Một nhịp nhỏ, một việc lớn.</span></footer>
+		</div>
+	</body>
+</html>
