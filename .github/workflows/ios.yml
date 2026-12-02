@@ -1,0 +1,81 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios-app]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tạo file giọng HoaiMy còn thiếu
+        run: |
+          pip install edge-tts==7.4.2
+          python scripts/gen_voice.py
+
+      - name: Lưu file giọng vào repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/voice
+          if ! git diff --cached --quiet; then
+            git commit -m "Thêm file giọng HoaiMy [skip ci]"
+            git push
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Cài Capacitor
+        run: npm ci
+
+      - name: Tạo project iOS
+        run: |
+          npm run build:www
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Cấu hình iOS (âm thanh nền, tên app)
+        run: |
+          PLIST=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes:0 string audio" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Nhịp Giờ" "$PLIST" || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Nhịp Giờ" "$PLIST"
+          DELEGATE=ios/App/App/AppDelegate.swift
+          perl -0pi -e 's/import Capacitor\n/import Capacitor\nimport AVFoundation\n/; s|// Override point for customization after application launch\.|try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])\n        try? AVAudioSession.sharedInstance().setActive(true)|' "$DELEGATE"
+          grep -q "AVAudioSession" "$DELEGATE"
+
+      - name: Build (không ký)
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Đóng gói IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry Nhip-Gio.ipa Payload
+          ls -lh Nhip-Gio.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nhip-Gio-ipa
+          path: Nhip-Gio.ipa

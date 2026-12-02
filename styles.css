@@ -21,6 +21,7 @@ body {
 	background-color: var(--paper);
 	background-image: radial-gradient(#d9ddce 0.7px, transparent 0.7px);
 	background-size: 18px 18px;
+	padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 button, input, select { font: inherit; }
