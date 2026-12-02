@@ -9,6 +9,8 @@
 	--coral: #ed765c;
 	--white: #fffefa;
 	font-family: "Be Vietnam Pro", "Segoe UI", sans-serif;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 }
 
 * { box-sizing: border-box; }
