@@ -1,1 +1,9 @@
 _worker.js
+node_modules
+package.json
+package-lock.json
+capacitor.config.json
+scripts
+ios
+www
+.github

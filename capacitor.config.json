@@ -1,0 +1,9 @@
+{
+  "appId": "vn.nhipgio.app",
+  "appName": "Nhịp Giờ",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f6f5ef"
+  }
+}
